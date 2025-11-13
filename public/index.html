@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Deploy ke Vercel</title>
+  <style>
+    body { font-family: sans-serif; background: #0d1117; color: #eee; text-align: center; padding: 40px; }
+    input, textarea { width: 90%; max-width: 500px; margin: 10px auto; display: block; padding: 10px; border-radius: 8px; border: none; background: #161b22; color: #eee; }
+    button { padding: 10px 20px; border: none; border-radius: 8px; background: #2ea043; color: white; cursor: pointer; font-size: 16px; }
+    button:hover { background: #3fb950; }
+    .result { margin-top: 20px; font-size: 18px; }
+    a { color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <h1>🚀 Auto Deploy ke Vercel</h1>
+  <input id="name" placeholder="Nama project (tanpa spasi)" />
+  <input id="file" type="file" accept=".html,.zip" />
+  <button onclick="deploy()">Deploy Sekarang</button>
+  <div class="result" id="result"></div>
+
+  <script>
+    async function deploy() {
+      const name = document.getElementById("name").value.trim();
+      const file = document.getElementById("file").files[0];
+      const result = document.getElementById("result");
+
+      if (!name || !file) {
+        result.innerHTML = "⚠️ Isi nama dan pilih file dulu!";
+        return;
+      }
+
+      result.innerHTML = "⏳ Upload & Deploy...";
+      const form = new FormData();
+      form.append("name", name);
+      form.append("file", file);
+
+      try {
+        const res = await fetch("/deploy", { method: "POST", body: form });
+        const data = await res.json();
+        if (data.url) {
+          result.innerHTML = `✅ Sukses! <a href="${data.url}" target="_blank">${data.url}</a>`;
+        } else {
+          result.innerHTML = `❌ Gagal: ${data.error}`;
+        }
+      } catch (e) {
+        result.innerHTML = `❌ Error: ${e.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
